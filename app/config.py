@@ -6,6 +6,8 @@ class Settings(BaseSettings):
 
     app_title: str = "TaskBoard"
     cors_origins: list[str] = ["http://127.0.0.1:5500"]
+    database_url: str = "postgresql+psycopg://taskboard:taskboard@127.0.0.1:5432/taskboard"
+    database_echo: bool = False
 
 
 settings = Settings()

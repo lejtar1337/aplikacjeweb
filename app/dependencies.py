@@ -1,22 +1,23 @@
 from typing import Annotated
 
 from fastapi import Depends
+from sqlalchemy.orm import Session
 
+from app.db import get_session
 from app.services import ProjectService, TaskService
-from app.storage import Storage, get_storage
 
-StorageDep = Annotated[Storage, Depends(get_storage)]
+SessionDep = Annotated[Session, Depends(get_session)]
 
 
-def get_task_service(storage: StorageDep) -> TaskService:
-    return TaskService(storage)
+def get_task_service(session: SessionDep) -> TaskService:
+    return TaskService(session)
 
 
 TaskServiceDep = Annotated[TaskService, Depends(get_task_service)]
 
 
-def get_project_service(storage: StorageDep) -> ProjectService:
-    return ProjectService(storage)
+def get_project_service(session: SessionDep) -> ProjectService:
+    return ProjectService(session)
 
 
 ProjectServiceDep = Annotated[ProjectService, Depends(get_project_service)]

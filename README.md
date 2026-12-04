@@ -5,10 +5,24 @@ Podstawy programowania aplikacji webowych.
 
 ## Uruchomienie
 
+PostgreSQL w kontenerze:
+
+```bash
+docker run -d --name taskboard-db \
+  -e POSTGRES_USER=taskboard \
+  -e POSTGRES_PASSWORD=taskboard \
+  -e POSTGRES_DB=taskboard \
+  -p 127.0.0.1:5432:5432 \
+  -v taskboard-pgdata:/var/lib/postgresql \
+  postgres:18
+```
+
 API:
 
 ```bash
 uv sync
+uv run alembic upgrade head
+uv run python -m app.seed
 uv run fastapi dev app/main.py
 ```
 
@@ -46,7 +60,7 @@ Kontrola kontraktu, przy uruchomionym API:
 | PATCH | `/tasks/{task_id}` | 200 | 400, 404, 409, 422 |
 | DELETE | `/tasks/{task_id}` | 204 | 404 |
 
-Parametry `GET /tasks`: `status`, `project_id`, `assignee_id`, `limit` (1-100, domyslnie 20).
+Parametry `GET /tasks`: `status`, `project_id`, `assignee_id`, `limit` (1-100, domyslnie 20), `offset` (domyslnie 0).
 
 Pomocnicze: `GET /`, `GET /health`, dokumentacja `GET /docs`.
 
@@ -70,9 +84,7 @@ Pomocnicze: `GET /`, `GET /health`, dokumentacja `GET /docs`.
 
 ## Stan projektu
 
-Po laboratorium 4: API z zasobami projektow, uzytkownikow i zadan, osobnymi
-modelami wejscia i wyjscia, walidacja oraz jednolitym formatem bledow.
-Frontend pokazuje zadania projektu 1.
-
-Dane sa przechowywane w pamieci procesu i znikaja po restarcie serwera.
-Trwalosc danych zostanie dodana na zajeciach 6.
+Po laboratorium 6 dane projektow, uzytkownikow i zadan sa przechowywane
+w PostgreSQL. Schemat jest tworzony migracjami Alembic, a operacje na danych
+wykorzystuja sesje SQLAlchemy i transakcje. `app/storage.py` nie jest juz
+czescia aplikacji.
