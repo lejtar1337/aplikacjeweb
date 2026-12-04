@@ -1,11 +1,14 @@
-from app.routers import projects, tasks, users
-from app.config import settings
-from app.errors import register_error_handlers
-from app.schemas import Problem
+from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
+from app.config import settings
+from app.errors import register_error_handlers
+from app.routers import projects, tasks, users
+from app.schemas import Problem
+
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 app = FastAPI(
     title=settings.app_title,
@@ -17,23 +20,16 @@ app = FastAPI(
     },
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins,
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
-    expose_headers=["X-Total-Count"],
-)
 register_error_handlers(app)
+
 app.include_router(users.router)
 app.include_router(projects.router)
 app.include_router(tasks.router)
 
 
-@app.get("/")
-def root():
-    return {"message": "Hello Web"}
-
-
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

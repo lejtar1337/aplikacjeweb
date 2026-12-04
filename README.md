@@ -26,16 +26,8 @@ uv run python -m app.seed
 uv run fastapi dev app/main.py
 ```
 
-Frontend, w drugim terminalu:
-
-```bash
-uv run python -m http.server 5500 --bind 127.0.0.1 --directory frontend
-```
-
-API: http://127.0.0.1:8000, frontend: http://127.0.0.1:5500
-
-Frontend musi byc otwierany pod adresem `http://127.0.0.1:5500`. Ten origin jest
-wpisany w konfiguracji CORS. Adres `http://localhost:5500` jest innym origin.
+API i frontend: http://127.0.0.1:8000. FastAPI serwuje pliki katalogu `frontend/`
+bezposrednio, wiec osobny serwer frontendowy nie jest potrzebny.
 
 Kontrola kontraktu, przy uruchomionym API:
 
