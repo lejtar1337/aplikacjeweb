@@ -47,6 +47,7 @@ Kontrola kontraktu, przy uruchomionym API:
 | GET | `/projects/{project_id}` | 200 | 404 |
 | PATCH | `/projects/{project_id}` | 200 | 404, 409, 422 |
 | DELETE | `/projects/{project_id}` | 204 | 404, 409 |
+| POST | `/auth/register` | 201 | 409, 422 |
 | GET | `/users` | 200 | |
 | GET | `/users/{user_id}` | 200 | 404 |
 | GET | `/tasks` | 200 | 422 |
@@ -68,6 +69,7 @@ Pomocnicze: `GET /`, `GET /health`, dokumentacja `GET /docs`.
 - Projektu z zadaniami nie mozna usunac (409).
 - Odwolanie w ciele zadania do nieistniejacego projektu lub uzytkownika to 422, a nie 404.
 - Wszystkie bledy maja format Problem Details (RFC 9457).
+- Rejestracja wymaga hasla o dlugosci 15-128 znakow; baza przechowuje tylko hash Argon2id.
 
 ## Frontend
 
@@ -82,7 +84,8 @@ Pomocnicze: `GET /`, `GET /health`, dokumentacja `GET /docs`.
 
 ## Stan projektu
 
-Po laboratorium 6 dane projektow, uzytkownikow i zadan sa przechowywane
-w PostgreSQL. Schemat jest tworzony migracjami Alembic, a operacje na danych
-wykorzystuja sesje SQLAlchemy i transakcje. `app/storage.py` nie jest juz
-czescia aplikacji.
+Dane projektow, uzytkownikow i zadan sa przechowywane w PostgreSQL. Schemat
+jest tworzony migracjami Alembic, a operacje na danych wykorzystuja sesje
+SQLAlchemy i transakcje. Rejestracja kont zapisuje hash hasla, a tabela
+`sessions` jest przygotowana do sesji serwerowych.
+`app/storage.py` nie jest juz czescia aplikacji.
