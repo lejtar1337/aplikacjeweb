@@ -26,8 +26,11 @@ uv run python -m app.seed
 uv run fastapi dev app/main.py
 ```
 
-API i frontend: http://127.0.0.1:8000. FastAPI serwuje pliki katalogu `frontend/`
-bezposrednio, wiec osobny serwer frontendowy nie jest potrzebny.
+API i frontend dzialaja pod jednym adresem: http://127.0.0.1:8000/.
+FastAPI serwuje pliki katalogu `frontend/`, wiec nie potrzeba osobnego serwera
+frontendowego ani konfiguracji `TASKBOARD_CORS_ORIGINS`. Vue 3 jest dolaczony
+lokalnie w `frontend/vendor/vue.esm-browser.js`; aplikacja nie pobiera bibliotek
+z CDN.
 
 Kontrola kontraktu, przy uruchomionym API:
 
@@ -70,9 +73,12 @@ Pomocnicze: `GET /`, `GET /health`, dokumentacja `GET /docs`.
 
 | Plik | Odpowiedzialnosc |
 |---|---|
-| `frontend/js/api.js` | komunikacja z API |
-| `frontend/js/ui.js` | operacje na DOM |
-| `frontend/js/main.js` | obsluga zdarzen, polaczenie obu modulow |
+| `frontend/index.html` | dokument HTML i punkt montowania aplikacji |
+| `frontend/vendor/vue.esm-browser.js` | lokalna, przypieta wersja Vue 3 |
+| `frontend/js/main.js` | uruchomienie aplikacji Vue |
+| `frontend/js/App.js` | stan projektow i zadan oraz formularz |
+| `frontend/js/TaskItem.js` | prezentacja zadania, zmiana statusu i usuwanie |
+| `frontend/js/api.js` | komunikacja HTTP z API |
 
 ## Stan projektu
 

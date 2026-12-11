@@ -1,7 +1,9 @@
 import { ref, watch } from "../vendor/vue.esm-browser.js";
 import * as api from "./api.js";
+import TaskItem from "./TaskItem.js";
 
 export default {
+  components: { TaskItem },
   setup() {
     const projects = ref([]);
     const projectId = ref(null);
@@ -40,6 +42,24 @@ export default {
       }
     }
 
+    async function changeStatus(task, status) {
+      try {
+        await api.updateTask(task.id, { status });
+        await loadTasks();
+      } catch (e) {
+        error.value = api.describeError(e);
+      }
+    }
+
+    async function removeTask(task) {
+      try {
+        await api.deleteTask(task.id);
+        await loadTasks();
+      } catch (e) {
+        error.value = api.describeError(e);
+      }
+    }
+
     watch(projectId, loadTasks);
 
     async function loadProjects() {
@@ -53,7 +73,7 @@ export default {
 
     loadProjects();
 
-    return { projects, projectId, tasks, total, loading, title, priority, error, addTask };
+    return { projects, projectId, tasks, total, loading, title, priority, error, addTask, changeStatus, removeTask };
   },
   template: `
     <header class="app-header">
@@ -92,10 +112,13 @@ export default {
         <p v-if="loading" class="message">Ładowanie...</p>
         <p v-else-if="tasks.length === 0 && !error" class="message">Brak zadań w tym projekcie.</p>
         <ul v-else class="task-list">
-          <li v-for="task in tasks" :key="task.id" class="task" :class="{ 'task-done': task.status === 'done' }">
-            <span class="task-title">{{ task.title }}</span>
-            <span class="badge" :class="'badge-' + task.priority">{{ task.priority }}</span>
-          </li>
+          <TaskItem
+            v-for="task in tasks"
+            :key="task.id"
+            :task="task"
+            @status-change="changeStatus(task, $event)"
+            @remove="removeTask(task)"
+          />
         </ul>
         <p class="total">Zadań w projekcie: {{ total }}</p>
       </section>

@@ -46,6 +46,15 @@ export async function createTask(task) {
   return response.json();
 }
 
+export async function updateTask(taskId, changes) {
+  const response = await request(`/tasks/${taskId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
+  return response.json();
+}
+
 export async function deleteTask(taskId) {
   await request(`/tasks/${taskId}`, { method: "DELETE" });
 }
