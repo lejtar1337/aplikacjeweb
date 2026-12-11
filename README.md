@@ -42,19 +42,22 @@ Kontrola kontraktu, przy uruchomionym API:
 
 | Metoda | Sciezka | Sukces | Bledy |
 |---|---|---|---|
-| GET | `/projects` | 200 | |
-| POST | `/projects` | 201 | 409, 422 |
-| GET | `/projects/{project_id}` | 200 | 404 |
-| PATCH | `/projects/{project_id}` | 200 | 404, 409, 422 |
-| DELETE | `/projects/{project_id}` | 204 | 404, 409 |
+| GET | `/projects` | 200 | 401 |
+| POST | `/projects` | 201 | 401, 409, 422 |
+| GET | `/projects/{project_id}` | 200 | 401, 404 |
+| PATCH | `/projects/{project_id}` | 200 | 401, 404, 409, 422 |
+| DELETE | `/projects/{project_id}` | 204 | 401, 404, 409 |
 | POST | `/auth/register` | 201 | 409, 422 |
-| GET | `/users` | 200 | |
-| GET | `/users/{user_id}` | 200 | 404 |
-| GET | `/tasks` | 200 | 422 |
-| POST | `/tasks` | 201 | 400, 409, 422 |
-| GET | `/tasks/{task_id}` | 200 | 404 |
-| PATCH | `/tasks/{task_id}` | 200 | 400, 404, 409, 422 |
-| DELETE | `/tasks/{task_id}` | 204 | 404 |
+| POST | `/auth/login` | 200 | 401, 422 |
+| GET | `/auth/me` | 200 | 401 |
+| POST | `/auth/logout` | 204 | |
+| GET | `/users` | 200 | 401 |
+| GET | `/users/{user_id}` | 200 | 401, 404 |
+| GET | `/tasks` | 200 | 401, 422 |
+| POST | `/tasks` | 201 | 400, 401, 409, 422 |
+| GET | `/tasks/{task_id}` | 200 | 401, 404 |
+| PATCH | `/tasks/{task_id}` | 200 | 400, 401, 404, 409, 422 |
+| DELETE | `/tasks/{task_id}` | 204 | 401, 404 |
 
 Parametry `GET /tasks`: `status`, `project_id`, `assignee_id`, `limit` (1-100, domyslnie 20), `offset` (domyslnie 0).
 
@@ -70,6 +73,8 @@ Pomocnicze: `GET /`, `GET /health`, dokumentacja `GET /docs`.
 - Odwolanie w ciele zadania do nieistniejacego projektu lub uzytkownika to 422, a nie 404.
 - Wszystkie bledy maja format Problem Details (RFC 9457).
 - Rejestracja wymaga hasla o dlugosci 15-128 znakow; baza przechowuje tylko hash Argon2id.
+- Endpointy danych wymagaja logowania; sesja jest przechowywana w ciasteczku HttpOnly, SameSite=Lax i Secure (konfigurowane przez `TASKBOARD_SESSION_COOKIE_SECURE`).
+- Wylogowanie usuwa sesje z bazy i usuwa cookie, wiec skopiowany token przestaje dzialac.
 
 ## Frontend
 
