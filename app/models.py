@@ -19,23 +19,12 @@ class User(Base):
 
 class Project(Base):
     __tablename__ = "projects"
+
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100), unique=True)
     description: Mapped[str | None] = mapped_column(String(500))
 
     tasks: Mapped[list["Task"]] = relationship(back_populates="project")
-    members: Mapped[list["ProjectMember"]] = relationship(back_populates="project", cascade="all, delete-orphan")
-
-
-class ProjectMember(Base):
-    __tablename__ = "project_members"
-
-    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
-    role: Mapped[str] = mapped_column(String(20))
-
-    user: Mapped[User] = relationship()
-    project: Mapped[Project] = relationship(back_populates="members")
 
 
 class Task(Base):

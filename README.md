@@ -47,9 +47,6 @@ Kontrola kontraktu, przy uruchomionym API:
 | GET | `/projects/{project_id}` | 200 | 401, 404 |
 | PATCH | `/projects/{project_id}` | 200 | 401, 404, 409, 422 |
 | DELETE | `/projects/{project_id}` | 204 | 401, 404, 409 |
-| GET | `/projects/{project_id}/members` | 200 | 401, 403, 404 |
-| POST | `/projects/{project_id}/members` | 201 | 401, 403, 409, 422 |
-| DELETE | `/projects/{project_id}/members/{user_id}` | 204 | 401, 403, 404, 409 |
 | POST | `/auth/register` | 201 | 409, 422 |
 | POST | `/auth/login` | 200 | 401, 422 |
 | GET | `/auth/me` | 200 | 401 |
@@ -73,9 +70,6 @@ Pomocnicze: `GET /`, `GET /health`, dokumentacja `GET /docs`.
 - Uzytkownicy sa tylko do odczytu. Tworzenie kont wymaga rejestracji (zajecia 8).
 - Tytul zadania jest unikalny w obrebie projektu.
 - Projektu z zadaniami nie mozna usunac (409).
-- Dostep do projektu i jego zadan wynika z czlonkostwa. Brak czlonkostwa w istniejacym projekcie daje 403.
-- Projekt tworzy sie z czlonkostwem roli `owner`; wlasciiciel zarzadza czlonkami.
-- `401` oznacza brak zalogowanej sesji, a `403` zalogowanego uzytkownika bez wymaganej roli.
 - Odwolanie w ciele zadania do nieistniejacego projektu lub uzytkownika to 422, a nie 404.
 - Wszystkie bledy maja format Problem Details (RFC 9457).
 - Rejestracja wymaga hasla o dlugosci 15-128 znakow; baza przechowuje tylko hash Argon2id.
@@ -89,8 +83,7 @@ Pomocnicze: `GET /`, `GET /health`, dokumentacja `GET /docs`.
 | `frontend/index.html` | dokument HTML i punkt montowania aplikacji |
 | `frontend/vendor/vue.esm-browser.js` | lokalna, przypieta wersja Vue 3 |
 | `frontend/js/main.js` | uruchomienie aplikacji Vue |
-| `frontend/js/App.js` | sprawdzanie sesji, stan projektow i zadan oraz formularz |
-| `frontend/js/LoginForm.js` | logowanie i rejestracja |
+| `frontend/js/App.js` | stan projektow i zadan oraz formularz |
 | `frontend/js/TaskItem.js` | prezentacja zadania, zmiana statusu i usuwanie |
 | `frontend/js/api.js` | komunikacja HTTP z API |
 
