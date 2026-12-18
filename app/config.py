@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://taskboard:taskboard@127.0.0.1:5432/taskboard"
     database_echo: bool = False
     session_cookie_secure: bool = True
+    session_cookie_httponly: bool = True
+    session_ttl_seconds: int = 86400
 
 
 settings = Settings()

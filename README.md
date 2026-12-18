@@ -94,3 +94,11 @@ jest tworzony migracjami Alembic, a operacje na danych wykorzystuja sesje
 SQLAlchemy i transakcje. Rejestracja kont zapisuje hash hasla, a tabela
 `sessions` jest przygotowana do sesji serwerowych.
 `app/storage.py` nie jest juz czescia aplikacji.
+
+## Laboratorium 8 — sesje i zadania dla chętnych
+
+- Wygasanie sesji można ustawić zmienną `TASKBOARD_SESSION_TTL_SECONDS`.
+- `TASKBOARD_SESSION_COOKIE_HTTPONLY=false` pozwala przeprowadzić eksperyment bez `HttpOnly`; wartość domyślna (`true`) jest właściwa dla aplikacji.
+- `POST /auth/logout-all` usuwa wszystkie sesje zalogowanego użytkownika.
+- Argon2 sprawdzany podczas logowania jest rehashowany, gdy parametrami zmieniły się wymagania `PasswordHasher`.
+- Eksperyment wydajności: `uv run python scripts/password_benchmark.py`.

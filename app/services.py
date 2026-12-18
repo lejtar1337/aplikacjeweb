@@ -1,6 +1,9 @@
+from datetime import datetime, timedelta, timezone
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.errors import ConflictError, InvalidReferenceError, NotFoundError, UnauthorizedError
 from app.models import Project, Task, User, UserSession
 from app.schemas import (
@@ -13,7 +16,7 @@ from app.schemas import (
     TaskUpdate,
     UserRegister,
 )
-from app.security import hash_password, new_session_token, verify_password
+from app.security import hash_password, new_session_token, password_needs_rehash, verify_password
 
 
 class ProjectService:
@@ -159,6 +162,8 @@ class AuthService:
         user = self._find_by_email(data.email)
         if user is None or user.password_hash is None or not verify_password(user.password_hash, data.password):
             raise UnauthorizedError("Nieprawidłowy e-mail lub hasło")
+        if password_needs_rehash(user.password_hash):
+            user.password_hash = hash_password(data.password)
         user_session = UserSession(token=new_session_token(), user=user)
         self.session.add(user_session)
         self.session.commit()
@@ -166,13 +171,28 @@ class AuthService:
 
     def user_for_token(self, token: str) -> User | None:
         user_session = self.session.get(UserSession, token)
-        return user_session.user if user_session is not None else None
+        if user_session is None:
+            return None
+        created_at = user_session.created_at
+        if created_at.tzinfo is None:
+            created_at = created_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) - created_at > timedelta(seconds=settings.session_ttl_seconds):
+            self.session.delete(user_session)
+            self.session.commit()
+            return None
+        return user_session.user
 
     def logout(self, token: str) -> None:
         user_session = self.session.get(UserSession, token)
         if user_session is not None:
             self.session.delete(user_session)
             self.session.commit()
+
+    def logout_all(self, user_id: int) -> None:
+        sessions = self.session.scalars(select(UserSession).where(UserSession.user_id == user_id)).all()
+        for user_session in sessions:
+            self.session.delete(user_session)
+        self.session.commit()
 
     def _find_by_email(self, email: str) -> User | None:
         return self.session.scalar(select(User).where(User.email == email))

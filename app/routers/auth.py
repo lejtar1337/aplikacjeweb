@@ -19,7 +19,7 @@ def login(payload: LoginRequest, response: Response, service: AuthServiceDep):
     response.set_cookie(
         SESSION_COOKIE,
         user_session.token,
-        httponly=True,
+        httponly=settings.session_cookie_httponly,
         secure=settings.session_cookie_secure,
         samesite="lax",
     )
@@ -38,7 +38,18 @@ def logout(request: Request, response: Response, service: AuthServiceDep):
         service.logout(token)
     response.delete_cookie(
         SESSION_COOKIE,
-        httponly=True,
+        httponly=settings.session_cookie_httponly,
+        secure=settings.session_cookie_secure,
+        samesite="lax",
+    )
+
+
+@router.post("/logout-all", status_code=204)
+def logout_all(user: CurrentUserDep, service: AuthServiceDep, response: Response):
+    service.logout_all(user.id)
+    response.delete_cookie(
+        SESSION_COOKIE,
+        httponly=settings.session_cookie_httponly,
         secure=settings.session_cookie_secure,
         samesite="lax",
     )

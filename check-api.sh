@@ -9,18 +9,26 @@ JAR="$(mktemp)"
 trap 'rm -f "$JAR"' EXIT
 EMAIL="check-$RUN@example.com"
 PASSWORD="haslo kontrolne check-api"
+if command -v curl.exe >/dev/null 2>&1; then
+  CURL=curl.exe
+  NULL_DEVICE=NUL
+else
+  CURL=curl
+  NULL_DEVICE=/dev/null
+fi
 
 check() {
   local expected="$1"
   local method="$2"
   local path="$3"
   local body="${4:-}"
-  local args=(-s -o /dev/null -w "%{http_code}" -b "$JAR" -c "$JAR" -X "$method" "$BASE$path")
+  local jar="${AS:-$JAR}"
+  local args=(-s -o "$NULL_DEVICE" -w "%{http_code}" -b "$jar" -c "$jar" -X "$method" "$BASE$path")
   if [ -n "$body" ]; then
     args+=(-H "Content-Type: application/json" -d "$body")
   fi
   local actual
-  actual=$(curl "${args[@]}")
+  actual=$("$CURL" "${args[@]}")
   if [ "$actual" = "$expected" ]; then
     PASSED=$((PASSED + 1))
     echo "OK    $expected  $method $path"
@@ -31,7 +39,7 @@ check() {
 }
 
 created_id() {
-  curl -s -D - -o /dev/null -b "$JAR" -X POST "$BASE$1" -H "Content-Type: application/json" -d "$2" \
+  "$CURL" -s -D - -o "$NULL_DEVICE" -b "$JAR" -X POST "$BASE$1" -H "Content-Type: application/json" -d "$2" \
     | tr -d '\r' | awk -F/ 'tolower($0) ~ /^location:/ {print $NF}'
 }
 

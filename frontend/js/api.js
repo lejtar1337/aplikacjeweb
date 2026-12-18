@@ -32,6 +32,44 @@ export async function fetchProjects() {
   return response.json();
 }
 
+export async function fetchCurrentUser() {
+  try {
+    const response = await request("/auth/me");
+    return await response.json();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function register(account) {
+  const response = await request("/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(account),
+  });
+  return response.json();
+}
+
+export async function login(credentials) {
+  const response = await request("/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(credentials),
+  });
+  return response.json();
+}
+
+export async function logout() {
+  await request("/auth/logout", { method: "POST" });
+}
+
+export async function logoutAll() {
+  await request("/auth/logout-all", { method: "POST" });
+}
+
 export async function fetchTasks(projectId) {
   const response = await request(`/tasks?project_id=${projectId}`);
   return response.json();
